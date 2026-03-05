@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Legal AI Platform - Morocco</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .ai-search-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .ai-search-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 20px 60px 20px 20px;
+            font-size: 1.1em;
+            border: 2px solid #667eea;
+            border-radius: 50px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .disclaimer {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #856404;
+        }
+
+        .ai-response {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+            border: 2px solid #e0e0e0;
+        }
+
+        .ai-response.show {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .confidence-indicator {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .module-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .module-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .module-card li {
+            padding: 8px 0;
+            color: #666;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .module-card li:last-child {
+            border-bottom: none;
+        }
+
+        .module-card li:before {
+            content: "→";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 1em;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .quiz-container {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .quiz-question {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quiz-option:hover {
+            border-color: #667eea;
+            background: #f5f7fa;
+        }
+
+        .quiz-option.selected {
+            border-color: #667eea;
+            background: #e8ecff;
+        }
+
+        .source-citation {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            border-left: 4px solid #667eea;
+        }
+
+        .feedback-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .feedback-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .feedback-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .template-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            transition: all 0.3s;
+        }
+
+        .template-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+
+            .ai-search-section {
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                margin: 20px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏛️ Smart Legal AI Platform</h1>
+            <p>Your AI-Powered Legal Assistant for Morocco</p>
+        </header>
+
+        <div class="main-content">
+            <!-- AI Search Section -->
+            <div class="ai-search-section">
+                <h2>Ask Your Legal Question</h2>
+                <div class="search-container">
+                    <input type="text" class="search-input" id="aiSearchInput" placeholder="Ask about Moroccan law, prepare documents, or study legal topics...">
+                    <button class="search-btn" onclick="handleAISearch()">Ask AI</button>
+                </div>
+                <div class="disclaimer">
+                    <strong>⚠️ Important:</strong> This AI provides guidance and educational support, not authoritative legal decisions. Outputs may be incomplete or context-dependent. Always verify with a licensed legal professional for binding advice.
+                </div>
+                
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <p>AI is processing your request...</p>
+                </div>
+
+                <div class="ai-response" id="aiResponse">
+                    <div id="responseContent"></div>
+                    <div class="feedback-buttons">
+                        <span style="color: #666; font-size: 0.9em;">Was this helpful?</span>
+                        <button class="feedback-btn" onclick="provideFeedback('positive')">👍 Yes</button>
+                        <button class="feedback-btn" onclick="provideFeedback('negative')">👎 No</button>
+                        <button class="feedback-btn" onclick="correctResponse()">✏️ Correct</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modules Grid -->
+            <div class="modules-grid">
+                <!-- Moroccan Codes & Laws -->
+                <div class="module-card" onclick="openModal('codes')">
+                    <h3>📚 Moroccan Codes & Laws</h3>
+                    <ul>
+                        <li>Civil Code</li>
+                        <li>Commercial Code</li>
+                        <li>Penal Code</li>
+                        <li>Labor Law</li>
+                        <li>Family Code</li>
+                    </ul>
+                </div>
+
+                <!-- Case Law -->
+                <div class="module-card" onclick="openModal('caselaw')">
+                    <h3>⚖️ Case Law Database</h3>
+                    <ul>
+                        <li>Moroccan Jurisprudence</li>
+                        <li>Supreme Court Decisions</li>
+                        <li>Foreign Case Law</li>
+                        <li>Legal Precedents</li>
+                    </ul>
+                </div>
+
+                <!-- Citizens -->
+                <div class="module-card" onclick="openModal('citizens')">
+                    <h3>👥 For Citizens</h3>
+                    <ul>
+                        <li>Notary Documents</li>
+                        <li>Court Filings</li>
+                        <li>Legal Letters</li>
+                        <li>Contract Templates</li>
+                    </ul>
+                </div>
+
+                <!-- Students -->
+                <div class="module-card" onclick="openModal('students')">
+                    <h3>🎓 For Students</h3>
+                    <ul>
+                        <li>Law Courses</li>
+                        <li>Exam Preparation</li>
+                        <li>Study Sheets</li>
+                        <li>Practice Quizzes</li>
+                    </ul>
+                </div>
+
+                <!-- Lawyers -->
+                <div class="module-card" onclick="openModal('lawyers')">
+                    <h3>⚖️ For Lawyers</h3>
+                    <ul>
+                        <li>Document Templates</li>
+                        <li>AI-Assisted Drafting</li>
+                        <li>Case Analysis</li>
+                        <li>Legal Research</li>
+                    </ul>
+                </div>
+
+                <!-- Media -->
+                <div class="module-card" onclick="openModal('media')">
+                    <h3>📺 Scandal Academy</h3>
+                    <ul>
+                        <li>Legal Analysis Videos</li>
+                        <li>Podcasts</li>
+                        <li>Sports Law Content</li>
+                        <li>Online Radio</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Sample legal database
+        const legalDatabase = {
+            'contract': {
+                confidence: 'high',
+                answer: 'A contract in Moroccan law requires offer, acceptance, and consideration. According to the Civil Code (Dahir of Obligations and Contracts), contracts must be formed by the consent of parties.',
+                source: 'Moroccan Civil Code - Article 2-19',
+                references: ['Civil Code Art. 2', 'Supreme Court Decision 2020/45']
+            },
+            'divorce': {
+                confidence: 'medium',
+                answer: 'Divorce procedures in Morocco are governed by the Family Code (Moudawana). Both judicial and consensual divorce are recognized.',
+                source: 'Family Code (Moudawana) - Articles 70-89',
+                references: ['Family Code Art. 70-89']
+            },
+            'labor': {
+                confidence: 'high',
+                answer: 'Employment relationships in Morocco are regulated by the Labor Code. Workers have rights to minimum wage, paid leave, and protection from unfair dismissal.',
+                source: 'Moroccan Labor Code - Law 65-99',
+                references: ['Labor Code Art. 6', 'Labor Code Art. 41']
+            }
+        };
+
+        function handleAISearch() {
+            const query = document.getElementById('aiSearchInput').value.toLowerCase();
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const responseDiv = document.getElementById('aiResponse');
+            const responseContent = document.getElementById('responseContent');
+
+            if (!query.trim()) {
+                alert('Please enter a question');
+                return;
+            }
+
+            // Show loading
+            loadingIndicator.classList.add('show');
+            responseDiv.classList.remove('show');
+
+            // Simulate AI processing
+            setTimeout(() => {
+                loadingIndicator.classList.remove('show');
+                
+                let result = null;
+                let confidence = 'medium';
+
+                // Simple keyword matching for demo
+                if (query.includes('contract')) {
+                    result = legalDatabase.contract;
+                } else if (query.includes('divorce') || query.includes('family')) {
+                    result = legalDatabase.divorce;
+                } else if (query.includes('work') || query.includes('labor') || query.includes('employment')) {
+                    result = legalDatabase.labor;
+                } else {
+                    // Generic response
+                    result = {
+                        confidence: 'low',
+                        answer: 'I found some general information related to your query. However, this is a complex legal matter that may require specific context. I recommend consulting with a licensed lawyer for personalized advice.',
+                        source: 'General Legal Principles',
+                        references: ['Moroccan Legal Framework']
+                    };
+                }
+
+                const confidenceClass = `confidence-${result.confidence}`;
+                const confidenceText = result.confidence.charAt(0).toUpperCase() + result.confidence.slice(1);
+
+                responseContent.innerHTML = `
+                    <span class="confidence-indicator ${confidenceClass}">Confidence: ${confidenceText}</span>
+                    <p style="font-size: 1.1em; line-height: 1.6; margin: 15px 0;">${result.answer}</p>
+                    <div class="source-citation">
+                        <strong>📖 Source:</strong> ${result.source}<br>
+                        <strong>📎 References:</strong> ${result.references.join(', ')}
+                    </div>
+                    ${result.confidence === 'low' ? '<p style="margin-top: 15px; color: #856404; background: #fff3cd; padding: 10px; border-radius: 8px;"><strong>Note:</strong> Due to lower confidence, please verify this information with additional sources.</p>' : ''}
+                `;
+
+                responseDiv.classList.add('show');
+            }, 1500);
+        }
+
+        function provideFeedback(type) {
+            const message = type === 'positive' ? 'Thank you for your feedback! 👍' : 'Thank you for your feedback. We\'ll improve our responses. 👎';
+            alert(message);
+        }
+
+        function correctResponse() {
+            const correction = prompt('Please provide your correction or additional context:');
+            if (correction) {
+                alert('Thank you! Your correction has been submitted for review.');
+            }
+        }
+
+        function openModal(type) {
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modalContent');
+            
+            const content = {
+                codes: generateCodesContent(),
+                caselaw: generateCaseLawContent(),
+                citizens: generateCitizensContent(),
+                students: generateStudentsContent(),
+                lawyers: generateLawyersContent(),
+                media: generateMediaContent()
+            };
+
+            modalContent.innerHTML = content[type];
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function generateCodesContent() {
+            return `
+                <h2>📚 Moroccan Codes & Laws</h2>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab(event, 'civil')">Civil Code</button>
+                    <button class="tab" onclick="switchTab(event, 'commercial')">Commercial Code</button>
+                    <button class="tab" onclick="switchTab(event, 'penal')">Penal Code</button>
+                </div>
+                <div id="civil" class="tab-content active">
+                    <h3>Civil Code (Dahir of Obligations and Contracts)</h3>
+                    <p>The Moroccan Civil Code governs contracts, property rights, and civil obligations.</p>
+                    <button class="btn" onclick="aiAssist('civil')">📖 Summarize with AI</button>
+                    <button class="btn btn-secondary" onclick="searchCode('civil')">🔍 Search Articles</button>
+                </div>
+                <div id="commercial" class="tab-content">
+                    <h3>Commercial Code</h3>
+                    <p>Regulates commercial transactions, companies, and business activities in Morocco.</p>
+                    <button class="btn" onclick="aiAssist('commercial')">📖 Summarize with AI</button>
+                    <button class="btn btn-secondary" onclick="searchCode('commercial')">🔍 Search Articles</button>
+                </div>
+                <div id="penal" class="tab-content">
+                    <h3>Penal Code</h3>
+                    <p>Defines criminal offenses and penalties under Moroccan law.</p>
+                    <button class="btn" onclick="aiAssist('penal')">📖 Summarize with AI</button>
+                    <button class="btn btn-secondary" onclick="searchCode('penal')">🔍 Search Articles</button>
+                </div>
+            `;
+        }
+
+        function generateCaseLawContent() {
+            return `
+                <h2>⚖️ Case Law Database</h2>
+                <p>Access thousands of legal decisions from Moroccan and international courts.</p>
+                <div style="margin: 20px 0;">
+                    <input type="text" placeholder="Search cases by topic, number, or keywords..." 
+                           style="width: 100%; padding: 15px; border: 2px solid #667eea; border-radius: 10px; font-size: 1em;">
+                </div>
+                <div class="template-item">
+                    <h4>Supreme Court Decision 2023/156</h4>
+                    <p>Contract dispute - Interpretation of force majeure clauses</p>
+                    <button class="btn" onclick="viewCase('2023/156')">View Full Decision</button>
+                    <button class="btn btn-secondary" onclick="aiAnalyze('case')">AI Analysis</button>
+                </div>
+                <div class="template-item">
+                    <h4>Court of Appeal - Casablanca 2022/892</h4>
+                    <p>Employment termination - Unfair dismissal claim</p>
+                    <button class="btn" onclick="viewCase('2022/892')">View Full Decision</button>
+                    <button class="btn btn-secondary" onclick="aiAnalyze('case')">AI Analysis</button>
+                </div>
+            `;
+        }
+
+        function generateCitizensContent() {
+            return `
+                <h2>👥 Services for Citizens</h2>
+                <p>AI-assisted legal document preparation and guidance</p>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab(event, 'notary')">Notary Documents</button>
+                    <button class="tab" onclick="switchTab(event, 'court')">Court Filings</button>
+                    <button class="tab" onclick="switchTab(event, 'letters')">Legal Letters</button>
+                </div>
+                <div id="notary" class="tab-content active">
+                    <h3>Notary Documents</h3>
+                    <div class="template-item">
+                        <h4>Power of Attorney</h4>
+                        <p>Create a legally valid power of attorney document</p>
+                        <button class="btn" onclick="startDrafting('poa')">📝 Draft with AI</button>
+                    </div>
+                    <div class="template-item">
+                        <h4>Property Sale Agreement</h4>
+                        <p>Prepare a property sale contract</p>
+                        <button class="btn" onclick="startDrafting('property')">📝 Draft with AI</button>
+                    </div>
+                </div>
+                <div id="court" class="tab-content">
+                    <h3>Court Filings</h3>
+                    <div class="template-item">
+                        <h4>Civil Complaint</h4>
+                        <p>File a civil lawsuit with AI assistance</p>
+                        <button class="btn" onclick="startDrafting('complaint')">📝 Draft with AI</button>
+                    </div>
+                </div>
+                <div id="letters" class="tab-content">
+                    <h3>Legal Letters</h3>
+                    <div class="template-item">
+                        <h4>Formal Notice</h4>
+                        <p>Send a legal notice to another party</p>
+                        <button class="btn" onclick="startDrafting('notice')">📝 Draft with AI</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateStudentsContent() {
+            return `
+                <h2>🎓 Student Resources</h2>
+                <p>AI-powered learning tools for law students</p>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab(event, 'courses')">Courses</button>
+                    <button class="tab" onclick="switchTab(event, 'exam')">Exam Prep</button>
+                    <button class="tab" onclick="switchTab(event, 'quiz')">Practice Quiz</button>
+                </div>
+                <div id="courses" class="tab-content active">
+                    <h3>Law Courses</h3>
+                    <div class="template-item">
+                        <h4>Introduction to Moroccan Contract Law</h4>
+                        <p>12 lessons • 6 hours</p>
+                        <button class="btn" onclick="startCourse('contract')">Start Learning</button>
+                        <button class="btn btn-secondary" onclick="aiSummarize('contract')">📖 AI Summary</button>
+                    </div>
+                    <div class="template-item">
+                        <h4>Criminal Law Fundamentals</h4>
+                        <p>15 lessons • 8 hours</p>
+                        <button class="btn" onclick="startCourse('criminal')">Start Learning</button>
+                        <button class="btn btn-secondary" onclick="aiSummarize('criminal')">📖 AI Summary</button>
+                    </div>
+                </div>
+                <div id="exam" class="tab-content">
+                    <h3>Exam Preparation</h3>
+                    <p>Personalized study plans with AI assistance</p>
+                    <button class="btn" onclick="generateStudyPlan()">🎯 Generate Study Plan</button>
+                    <button class="btn btn-secondary" onclick="aiExamPrep()">🤖 AI Exam Coach</button>
+                </div>
+                <div id="quiz" class="tab-content">
+                    <div class="quiz-container">
+                        <div class="quiz-question">
+                            Question 1: What are the essential elements of a valid contract under Moroccan law?
+                        </div>
+                        <div class="quiz-options">
+                            <div class="quiz-option" onclick="selectOption(this)">A) Offer and acceptance only</div>
+                            <div class="quiz-option" onclick="selectOption(this)">B) Offer, acceptance, and consideration</div>
+                            <div class="quiz-option" onclick="selectOption(this)">C) Written agreement only</div>
+                            <div class="quiz-option" onclick="selectOption(this)">D) Notarization requirement</div>
+                        </div>
+                        <button class="btn" style="margin-top: 20px;" onclick="checkAnswer()">Check Answer</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateLawyersContent() {
+            return `
+                <h2>⚖️ Professional Tools for Lawyers</h2>
+                <p>AI-assisted legal work to enhance your practice</p>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab(event, 'templates')">Templates</button>
+                    <button class="tab" onclick="switchTab(event, 'drafting')">AI Drafting</button>
+                    <button class="tab" onclick="switchTab(event, 'analysis')">Case Analysis</button>
+                </div>
+                <div id="templates" class="tab-content active">
+                    <h3>Legal Document Templates</h3>
+                    <div class="template-item">
+                        <h4>Commercial Contract</h4>
+                        <p>Comprehensive business agreement template</p>
+                        <button class="btn" onclick="useLawyerTemplate('commercial')">Use Template</button>
+                        <button class="btn btn-secondary" onclick="customizeDraft('commercial')">🤖 Customize with AI</button>
+                    </div>
+                    <div class="template-item">
+                        <h4>Corporate Bylaws</h4>
+                        <p>Company formation documents</p>
+                        <button class="btn" onclick="useLawyerTemplate('bylaws')">Use Template</button>
+                        <button class="btn btn-secondary" onclick="customizeDraft('bylaws')">🤖 Customize with AI</button>
+                    </div>
+                </div>
+                <div id="drafting" class="tab-content">
+                    <h3>AI-Assisted Document Drafting</h3>
+                    <p>Describe your document needs and let AI create a first draft:</p>
+                    <textarea style="width: 100%; min-height: 150px; padding: 15px; border: 2px solid #667eea; border-radius: 10px; margin: 15px 0; font-size: 1em;" 
+                              placeholder="Example: Draft a shareholder agreement for a Moroccan SARL with 3 partners..."></textarea>
+                    <button class="btn" onclick="aiDraft()">🤖 Generate Draft</button>
+                </div>
+                <div id="analysis" class="tab-content">
+                    <h3>Case Analysis Tools</h3>
+                    <p>Upload a case file or paste case details for AI analysis:</p>
+                    <button class="btn" onclick="uploadCase()">📁 Upload Case File</button>
+                    <button class="btn btn-secondary" onclick="analyzeCase()">🔍 AI Case Analysis</button>
+                </div>
+            `;
+        }
+
+        function generateMediaContent() {
+            return `
+                <h2>📺 Scandal Academy - Legal Media</h2>
+                <p>Legal analysis of current events, sports, and high-profile cases</p>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab(event, 'videos')">Videos</button>
+                    <button class="tab" onclick="switchTab(event, 'podcasts')">Podcasts</button>
+                    <button class="tab" onclick="switchTab(event, 'sports')">Sports Law</button>
+                </div>
+                <div id="videos" class="tab-content active">
+                    <h3>Legal Analysis Videos</h3>
+                    <div class="template-item">
+                        <h4>🎥 Recent Corporate Scandal: Legal Breakdown</h4>
+                        <p>Duration: 15:30 • Views: 45K</p>
+                        <button class="btn" onclick="playVideo('scandal1')">▶️ Watch</button>
+                        <button class="btn btn-secondary" onclick="getLegalContext('scandal1')">📚 Legal Context</button>
+                    </div>
+                    <div class="template-item">
+                        <h4>🎥 Understanding Fraud Cases in Moroccan Law</h4>
+                        <p>Duration: 22:15 • Views: 38K</p>
+                        <button class="btn" onclick="playVideo('fraud')">▶️ Watch</button>
+                        <button class="btn btn-secondary" onclick="getLegalContext('fraud')">📚 Legal Context</button>
+                    </div>
+                </div>
+                <div id="podcasts" class="tab-content">
+                    <h3>Legal Podcasts</h3>
+                    <div class="template-item">
+                        <h4>🎙️ The Legal Hour - Episode 45</h4>
+                        <p>Topic: Family Law Reforms • Duration: 45 min</p>
+                        <button class="btn" onclick="playPodcast('ep45')">🎧 Listen</button>
+                    </div>
+                </div>
+                <div id="sports" class="tab-content">
+                    <h3>Sports Law Content</h3>
+                    <div class="template-item">
+                        <h4>⚽ Player Transfer Disputes</h4>
+                        <p>Legal analysis of football transfer regulations</p>
+                        <button class="btn" onclick="viewSportsLaw('transfers')">Read Analysis</button>
+                        <button class="btn btn-secondary" onclick="aiExplain('sports')">🤖 AI Explanation</button>
+                    </div>
+                </div>
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                    <h4>🎵 Online Radio</h4>
+                    <p>Enjoy music while browsing legal content</p>
+                    <button class="btn" onclick="toggleRadio()">🎵 Play Radio</button>
+                </div>
+            `;
+        }
+
+        function switchTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove('active');
+            }
+            
+            const tabs = document.getElementsByClassName('tab');
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        function selectOption(element) {
+            const options = element.parentElement.getElementsByClassName('quiz-option');
+            for (let option of options) {
+                option.classList.remove('selected');
+            }
+            element.classList.add('selected');
+        }
+
+        function checkAnswer() {
+            const selected = document.querySelector('.quiz-option.selected');
+            if (!selected) {
+                alert('Please select an answer');
+                return;
+            }
+            if (selected.textContent.includes('B)')) {
+                alert('✅ Correct! Offer, acceptance, and consideration are the essential elements.');
+            } else {
+                alert('❌ Incorrect. The correct answer is B: Offer, acceptance, and consideration.');
+            }
+        }
+
+        // Placeholder functions for various actions
+        function aiAssist(type) { alert(`AI summarizing ${type} code...`); }
+        function searchCode(type) { alert(`Searching ${type} code articles...`); }
+        function viewCase(num) { alert(`Opening case ${num}...`); }
+        function aiAnalyze(type) { alert(`AI analyzing ${type}...`); }
+        function startDrafting(doc) { alert(`Starting AI-assisted drafting for ${doc}...`); }
+        function startCourse(course) { alert(`Starting ${course} course...`); }
+        function aiSummarize(course) { alert(`AI generating summary for ${course}...`); }
+        function generateStudyPlan() { alert('AI generating personalized study plan...'); }
+        function aiExamPrep() { alert('Starting AI exam preparation assistant...'); }
+        function useLawyerTemplate(type) { alert(`Loading ${type} template...`); }
+        function customizeDraft(type) { alert(`AI customizing ${type} draft...`); }
+        function aiDraft() { alert('AI generating document draft...'); }
+        function uploadCase() { alert('Opening file upload...'); }
+        function analyzeCase() { alert('AI analyzing case...'); }
+        function playVideo(id) { alert(`Playing video ${id}...`); }
+        function getLegalContext(id) { alert(`AI providing legal context for ${id}...`); }
+        function playPodcast(id) { alert(`Playing podcast ${id}...`); }
+        function viewSportsLaw(topic) { alert(`Viewing sports law analysis on ${topic}...`); }
+        function aiExplain(type) { alert(`AI explaining ${type} law...`); }
+        function toggleRadio() { alert('Radio player coming soon!'); }
+
+        // Allow Enter key to submit search
+        document.getElementById('aiSearchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                handleAISearch();
+            }
+        });
+    </script>
+</body>
+</html>
