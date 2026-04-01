@@ -630,15 +630,56 @@
                 const confidenceClass = `confidence-${result.confidence}`;
                 const confidenceText = result.confidence.charAt(0).toUpperCase() + result.confidence.slice(1);
 
-                responseContent.innerHTML = `
-                    <span class="confidence-indicator ${confidenceClass}">Confidence: ${confidenceText}</span>
-                    <p style="font-size: 1.1em; line-height: 1.6; margin: 15px 0;">${result.answer}</p>
-                    <div class="source-citation">
-                        <strong>📖 Source:</strong> ${result.source}<br>
-                        <strong>📎 References:</strong> ${result.references.join(', ')}
-                    </div>
-                    ${result.confidence === 'low' ? '<p style="margin-top: 15px; color: #856404; background: #fff3cd; padding: 10px; border-radius: 8px;"><strong>Note:</strong> Due to lower confidence, please verify this information with additional sources.</p>' : ''}
-                `;
+                // Clear previous content
+                responseContent.innerHTML = '';
+
+                // Create confidence indicator
+                const confidenceSpan = document.createElement('span');
+                confidenceSpan.className = `confidence-indicator ${confidenceClass}`;
+                confidenceSpan.textContent = `Confidence: ${confidenceText}`;
+                responseContent.appendChild(confidenceSpan);
+
+                // Create answer paragraph
+                const answerP = document.createElement('p');
+                answerP.style.fontSize = '1.1em';
+                answerP.style.lineHeight = '1.6';
+                answerP.style.margin = '15px 0';
+                answerP.textContent = result.answer;
+                responseContent.appendChild(answerP);
+
+                // Create source citation
+                const sourceDiv = document.createElement('div');
+                sourceDiv.className = 'source-citation';
+
+                const sourceStrong = document.createElement('strong');
+                sourceStrong.textContent = '📖 Source: ';
+                sourceDiv.appendChild(sourceStrong);
+                sourceDiv.appendChild(document.createTextNode(result.source));
+                sourceDiv.appendChild(document.createElement('br'));
+
+                const refStrong = document.createElement('strong');
+                refStrong.textContent = '📎 References: ';
+                sourceDiv.appendChild(refStrong);
+                sourceDiv.appendChild(document.createTextNode(result.references.join(', ')));
+
+                responseContent.appendChild(sourceDiv);
+
+                // Create low confidence note if needed
+                if (result.confidence === 'low') {
+                    const noteP = document.createElement('p');
+                    noteP.style.marginTop = '15px';
+                    noteP.style.color = '#856404';
+                    noteP.style.background = '#fff3cd';
+                    noteP.style.padding = '10px';
+                    noteP.style.borderRadius = '8px';
+
+                    const noteStrong = document.createElement('strong');
+                    noteStrong.textContent = 'Note: ';
+                    noteP.appendChild(noteStrong);
+                    noteP.appendChild(document.createTextNode('Due to lower confidence, please verify this information with additional sources.'));
+
+                    responseContent.appendChild(noteP);
+                }
 
                 responseDiv.classList.add('show');
             }, 1500);
